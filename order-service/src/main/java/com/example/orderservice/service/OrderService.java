@@ -9,6 +9,7 @@ import com.example.orderservice.dto.CreateOrderRequest;
 import com.example.orderservice.dto.OrderItemDto;
 import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.dto.UpdateOrderRequest;
+import com.example.orderservice.exception.OrderNotFoundException;
 import com.example.orderservice.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -111,7 +112,7 @@ public class OrderService {
 
     private Order findById(Long id) {
         return orderRepository.findByIdWithItems(id)
-                .orElseThrow(() -> new RuntimeException("Order not found: " + id));
+                .orElseThrow(() -> new OrderNotFoundException("Order not found: " + id));
     }
 
     private OrderResponse toResponse(Order order) {

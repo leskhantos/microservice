@@ -102,7 +102,8 @@ public class Order {
     public Money totalAmount() {
         return items.stream()
                 .map(OrderItem::totalPrice)
-                .reduce(new Money(BigDecimal.ZERO, "USD"), Money::add);
+                .reduce(Money::add)
+                .orElse(new Money(BigDecimal.ZERO, "USD"));
     }
 
     public List<OrderItem> getItems() {

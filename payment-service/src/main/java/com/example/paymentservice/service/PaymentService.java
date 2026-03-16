@@ -6,6 +6,7 @@ import com.example.paymentservice.domain.PaymentStatus;
 import com.example.paymentservice.dto.CreatePaymentRequest;
 import com.example.paymentservice.dto.PaymentResponse;
 import com.example.paymentservice.dto.UpdatePaymentRequest;
+import com.example.paymentservice.exception.PaymentNotFoundException;
 import com.example.paymentservice.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,9 @@ public class PaymentService {
             throw new IllegalStateException("Only PENDING payments can be updated");
         }
         Money amount = new Money(request.getAmount(), request.getCurrency());
+        if (!amount.isPositive()) {
+            throw new IllegalArgumentException("Payment amount must be positive");
+        }
         payment.setAmount(amount);
         payment.setPaymentMethod(request.getPaymentMethod());
         return toResponse(paymentRepository.save(payment));
@@ -110,7 +114,7 @@ public class PaymentService {
 
     private Payment findById(Long id) {
         return paymentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Payment not found: " + id));
+                .orElseThrow(() -> new PaymentNotFoundException("Payment not found: " + id));
     }
 
     private PaymentResponse toResponse(Payment payment) {
