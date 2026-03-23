@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 public class UpdatePaymentRequest {
 
     private BigDecimal amount;
+
     private String currency;
+
     private String paymentMethod;
 }

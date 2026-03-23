@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.xml.transform.Source;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -23,14 +24,13 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
 
     public PaymentResponse createPayment(CreatePaymentRequest request) {
+        System.out.println("Request received in service");
         String paymentNumber = "PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        Money amount = new Money(request.getAmount(), request.getCurrency());
         Payment payment = new Payment(
                 paymentNumber,
                 request.getOrderId(),
                 request.getCustomerId(),
-                amount,
-                request.getPaymentMethod()
+                request.getAmount()
         );
         return toResponse(paymentRepository.save(payment));
     }
@@ -73,9 +73,7 @@ public class PaymentService {
         if (payment.getStatus() != PaymentStatus.PENDING) {
             throw new IllegalStateException("Only PENDING payments can be updated");
         }
-        Money amount = new Money(request.getAmount(), request.getCurrency());
-        payment.setAmount(amount);
-        payment.setPaymentMethod(request.getPaymentMethod());
+        payment.setAmount(request.getAmount());
         return toResponse(paymentRepository.save(payment));
     }
 
@@ -120,13 +118,11 @@ public class PaymentService {
         resp.setOrderId(payment.getOrderId());
         resp.setCustomerId(payment.getCustomerId());
         resp.setStatus(payment.getStatus());
-        resp.setPaymentMethod(payment.getPaymentMethod());
         resp.setFailureReason(payment.getFailureReason());
         resp.setCreatedAt(payment.getCreatedAt());
         resp.setUpdatedAt(payment.getUpdatedAt());
         if (payment.getAmount() != null) {
-            resp.setAmount(payment.getAmount().getAmount());
-            resp.setCurrency(payment.getAmount().getCurrency());
+            resp.setAmount(payment.getAmount());
         }
         return resp;
     }
