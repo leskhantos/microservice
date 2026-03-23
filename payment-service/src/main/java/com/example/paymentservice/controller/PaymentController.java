@@ -1,11 +1,11 @@
 package com.example.paymentservice.controller;
 
+import com.example.paymentservice.controller.doc.IPaymentControllerDocs;
 import com.example.paymentservice.domain.PaymentStatus;
 import com.example.paymentservice.dto.CreatePaymentRequest;
 import com.example.paymentservice.dto.PaymentResponse;
 import com.example.paymentservice.dto.UpdatePaymentRequest;
 import com.example.paymentservice.service.PaymentService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,15 +14,20 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/payments")
-@RequiredArgsConstructor
-public class PaymentController {
+@RequestMapping("/api/v1/payments")
+public class PaymentController implements IPaymentControllerDocs {
 
     private final PaymentService paymentService;
+
+    public PaymentController(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
 
     // CREATE
     @PostMapping
     public ResponseEntity<PaymentResponse> createPayment(@RequestBody CreatePaymentRequest request) {
+        System.out.println("Request received in controller");
+
         return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.createPayment(request));
     }
 

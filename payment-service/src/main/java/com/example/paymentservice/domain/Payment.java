@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -30,19 +31,12 @@ public class Payment {
     @Column(nullable = false)
     private String customerId;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "amount",   column = @Column(name = "amount")),
-            @AttributeOverride(name = "currency", column = @Column(name = "currency"))
-    })
-    private Money amount;
+    @Column(nullable = false)
+    private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PaymentStatus status;
-
-    @Column(nullable = false)
-    private String paymentMethod;
 
     private String failureReason;
 
@@ -63,15 +57,11 @@ public class Payment {
     }
 
     public Payment(String paymentNumber, String orderId, String customerId,
-                   Money amount, String paymentMethod) {
-        if (amount == null || !amount.isPositive()) {
-            throw new IllegalArgumentException("Payment amount must be positive");
-        }
+                   BigDecimal amount) {
         this.paymentNumber = paymentNumber;
         this.orderId = orderId;
         this.customerId = customerId;
         this.amount = amount;
-        this.paymentMethod = paymentMethod;
         this.status = PaymentStatus.PENDING;
     }
 
