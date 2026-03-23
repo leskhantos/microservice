@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.io.IOException;
 import java.util.List;
@@ -40,9 +41,13 @@ public interface IOrderControllerDocs {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Заказ создан",
                     content = @Content(schema = @Schema(implementation = OrderResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Невалидные данные запроса", content = @Content)
+            @ApiResponse(responseCode = "400", description = "Невалидные данные запроса", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Запрос уже обрабатывается", content = @Content)
     })
-    ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) throws IOException;
+    ResponseEntity<OrderResponse> create(
+            @Parameter(description = "Ключ идемпотентности", required = true)
+            @RequestHeader("X-Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody CreateOrderRequest request) throws IOException;
 
     @Operation(summary = "Обновить статус заказа")
     @ApiResponses({

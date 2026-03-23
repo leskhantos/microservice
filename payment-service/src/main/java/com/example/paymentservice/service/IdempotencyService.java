@@ -1,0 +1,14 @@
+package com.example.paymentservice.service;
+
+import com.example.paymentservice.domain.IdempotencyKey;
+
+import java.util.Optional;
+
+public interface IdempotencyService {
+
+    void createPendingKey(String key);
+
+    Optional<IdempotencyKey> getByKey(String key);
+
+    void markAsCompleted(String key, String responseData, int statusCode);
+}

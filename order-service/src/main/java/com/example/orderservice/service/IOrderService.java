@@ -13,7 +13,7 @@ public interface IOrderService {
 
     OrderResponse getById(Long id);
 
-    OrderResponse createOrder(CreateOrderRequest request) throws IOException;
+    OrderResponse createOrder(String idempotencyKey, CreateOrderRequest request) throws IOException;
 
     OrderResponse updateOrder(Long id, UpdateOrderRequest request);
 

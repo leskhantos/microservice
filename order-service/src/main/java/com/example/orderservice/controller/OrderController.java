@@ -32,8 +32,10 @@ public class OrderController implements IOrderControllerDocs {
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) throws IOException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(request));
+    public ResponseEntity<OrderResponse> create(
+            @RequestHeader("X-Idempotency-Key") String idempotencyKey,
+            @Valid @RequestBody CreateOrderRequest request) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.createOrder(idempotencyKey, request));
     }
 
     @PutMapping("/{id}")

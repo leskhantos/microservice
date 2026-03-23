@@ -41,7 +41,7 @@ public class OrderServiceImpl implements IOrderService {
 
     @Override
     @Transactional
-    public OrderResponse createOrder(CreateOrderRequest request) throws IOException {
+    public OrderResponse createOrder(String idempotencyKey, CreateOrderRequest request) throws IOException {
         String orderNumber = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
         Order order = new Order(
@@ -58,7 +58,7 @@ public class OrderServiceImpl implements IOrderService {
         paymentRequest.setCustomerId(request.getCustomerId());
         paymentRequest.setAmount(request.getPrice().multiply(BigDecimal.valueOf(request.getQuantity())));
 
-        PaymentResponse paymentResponse = paymentClient.createPayment(paymentRequest);
+        PaymentResponse paymentResponse = paymentClient.createPayment(idempotencyKey, paymentRequest);
 
         boolean reserved = paymentResponse != null && "COMPLETED".equals(paymentResponse.getStatus());
         if (reserved) {
