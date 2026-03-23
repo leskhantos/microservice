@@ -1,6 +1,7 @@
 package com.example.orderservice.service.impl;
 
 import com.example.orderservice.domain.Order;
+import com.example.orderservice.domain.OrderStatus;
 import com.example.orderservice.dto.CreateOrderRequest;
 import com.example.orderservice.dto.OrderResponse;
 import com.example.orderservice.dto.UpdateOrderRequest;
@@ -40,7 +41,7 @@ public class OrderServiceImpl implements IOrderService {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackOn = IOException.class)
     public OrderResponse createOrder(CreateOrderRequest request) throws IOException {
         String orderNumber = "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
@@ -60,12 +61,8 @@ public class OrderServiceImpl implements IOrderService {
 
         PaymentResponse paymentResponse = paymentClient.createPayment(paymentRequest);
 
-        boolean reserved = paymentResponse != null && "COMPLETED".equals(paymentResponse.getStatus());
-        if (reserved) {
-            order.confirm();
-            orderRepository.save(order);
-        }
-
+        boolean reserved = paymentResponse != null && paymentResponse.getStatus() != null;
+        
         return toResponse(order, reserved);
     }
 
@@ -73,7 +70,26 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
         Order order = findOrThrow(id);
-        order.setStatus(request.getStatus());
+        OrderStatus requestedStatus = request.getStatus();
+        
+        switch (requestedStatus) {
+            case CONFIRMED:
+                order.confirm();
+                break;
+            case CANCELLED:
+                order.cancel();
+                break;
+            case SHIPPED:
+            case DELIVERED:
+                if (order.getStatus() != OrderStatus.CONFIRMED && order.getStatus() != OrderStatus.SHIPPED) {
+                    throw new IllegalStateException("Cannot transition to " + requestedStatus + " from " + order.getStatus());
+                }
+                order.setStatus(requestedStatus);
+                break;
+            default:
+                throw new IllegalStateException("Invalid status transition to " + requestedStatus);
+        }
+        
         orderRepository.save(order);
         return toResponse(order, false);
     }

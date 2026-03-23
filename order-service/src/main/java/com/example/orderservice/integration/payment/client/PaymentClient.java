@@ -3,7 +3,7 @@ package com.example.orderservice.integration.payment.client;
 import com.example.orderservice.integration.payment.client.feign.IPaymentFeignClient;
 import com.example.orderservice.integration.payment.dto.CreatePaymentRequest;
 import com.example.orderservice.integration.payment.dto.PaymentResponse;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -18,7 +18,7 @@ import java.util.Optional;
 @Component
 public class PaymentClient {
     private final IPaymentFeignClient paymentFeignClient;
-    private final JsonMapper mapper;
+    private final ObjectMapper mapper;
 
     public PaymentResponse createPayment(CreatePaymentRequest paymentRequest) throws IOException {
         try {
