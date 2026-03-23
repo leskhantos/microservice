@@ -20,10 +20,10 @@ public class PaymentClient {
     private final IPaymentFeignClient paymentFeignClient;
     private final JsonMapper mapper;
 
-    public PaymentResponse createPayment(CreatePaymentRequest paymentRequest) throws IOException {
+    public PaymentResponse createPayment(String idempotencyKey, CreatePaymentRequest paymentRequest) throws IOException {
         try {
-            return paymentFeignClient.createPayment(paymentRequest);
-        }catch (FeignException ex){
+            return paymentFeignClient.createPayment(idempotencyKey, paymentRequest);
+        } catch (FeignException ex) {
             return processException(ex);
         }
     }
