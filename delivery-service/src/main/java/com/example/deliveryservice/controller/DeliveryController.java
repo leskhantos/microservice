@@ -1,10 +1,10 @@
 package com.example.deliveryservice.controller;
 
+import com.example.deliveryservice.controller.doc.IDeliveryControllerDocs;
 import com.example.deliveryservice.dto.DeliveryRequest;
 import com.example.deliveryservice.dto.DeliveryResponse;
 import com.example.deliveryservice.model.DeliveryStatus;
 import com.example.deliveryservice.service.DeliveryService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,11 +13,14 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/deliveries")
-@RequiredArgsConstructor
-public class DeliveryController {
+@RequestMapping("/api/v1/deliveries")
+public class DeliveryController implements IDeliveryControllerDocs {
 
     private final DeliveryService deliveryService;
+
+    public DeliveryController(DeliveryService deliveryService) {
+        this.deliveryService = deliveryService;
+    }
 
     @PostMapping
     public ResponseEntity<DeliveryResponse> create(@RequestBody DeliveryRequest request) {

@@ -32,21 +32,19 @@ public class Order {
     @Column(nullable = false)
     private String customerId;
 
-    @Embedded
-    @AttributeOverrides({
-            @AttributeOverride(name = "street",     column = @Column(name = "ship_street")),
-            @AttributeOverride(name = "city",       column = @Column(name = "ship_city")),
-            @AttributeOverride(name = "postalCode", column = @Column(name = "ship_postal_code")),
-            @AttributeOverride(name = "country",    column = @Column(name = "ship_country"))
-    })
-    private Address shippingAddress;
+    @Column(nullable = false)
+    private String productCode;
+
+    @Column(nullable = false)
+    private Integer quantity;
+
+    @Column(nullable = false)
+    private BigDecimal price;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private OrderStatus status;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private List<OrderItem> items = new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -64,26 +62,16 @@ public class Order {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public Order(String orderNumber, String customerId, Address shippingAddress) {
+    public Order(String orderNumber, String customerId, String productCode, Integer quantity, BigDecimal price) {
         this.orderNumber = orderNumber;
         this.customerId = customerId;
-        this.shippingAddress = shippingAddress;
+        this.productCode = productCode;
+        this.quantity = quantity;
+        this.price = price;
+
         this.status = OrderStatus.PENDING;
     }
 
-    // --- Aggregate behaviour ---
-
-    public void addItem(OrderItem item) {
-        if (this.status == OrderStatus.CANCELLED) {
-            throw new IllegalStateException("Cannot add items to a cancelled order");
-        }
-        item.setOrder(this);
-        this.items.add(item);
-    }
-
-    public void removeItem(Long itemId) {
-        this.items.removeIf(i -> i.getId().equals(itemId));
-    }
 
     public void confirm() {
         if (this.status != OrderStatus.PENDING) {
@@ -99,13 +87,5 @@ public class Order {
         this.status = OrderStatus.CANCELLED;
     }
 
-    public Money totalAmount() {
-        return items.stream()
-                .map(OrderItem::totalPrice)
-                .reduce(new Money(BigDecimal.ZERO, "USD"), Money::add);
-    }
 
-    public List<OrderItem> getItems() {
-        return Collections.unmodifiableList(items);
-    }
 }
