@@ -26,8 +26,6 @@ public class PaymentController implements IPaymentControllerDocs {
     // CREATE
     @PostMapping
     public ResponseEntity<PaymentResponse> createPayment(@RequestBody CreatePaymentRequest request) {
-        System.out.println("Request received in controller");
-
         return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.createPayment(request));
     }
 

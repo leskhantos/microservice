@@ -5,7 +5,7 @@ import com.example.orderservice.integration.payment.dto.CreatePaymentRequest;
 import com.example.orderservice.integration.payment.dto.PaymentResponse;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import feign.FeignException;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
@@ -14,11 +14,15 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Optional;
 
-@RequiredArgsConstructor
 @Component
 public class PaymentClient {
     private final IPaymentFeignClient paymentFeignClient;
     private final JsonMapper mapper;
+
+    public PaymentClient(IPaymentFeignClient paymentFeignClient, @Qualifier("feignJsonMapper") JsonMapper mapper) {
+        this.paymentFeignClient = paymentFeignClient;
+        this.mapper = mapper;
+    }
 
     public PaymentResponse createPayment(CreatePaymentRequest paymentRequest) throws IOException {
         try {
@@ -29,7 +33,12 @@ public class PaymentClient {
     }
 
     private PaymentResponse processException(FeignException ex) throws IOException {
-        HttpStatusCode statusCode = HttpStatusCode.valueOf(ex.status());
+        int status = ex.status();
+        if (status < 0) {
+            throw new RuntimeException("Can't create payment: connection failure");
+        }
+        
+        HttpStatusCode statusCode = HttpStatusCode.valueOf(status);
         Optional<ByteBuffer> bodyOptional = ex.responseBody();
 
         if (isAcceptable(statusCode) && bodyOptional.isPresent()){

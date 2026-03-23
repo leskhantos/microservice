@@ -24,7 +24,6 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
 
     public PaymentResponse createPayment(CreatePaymentRequest request) {
-        System.out.println("Request received in service");
         String paymentNumber = "PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         Payment payment = new Payment(
                 paymentNumber,

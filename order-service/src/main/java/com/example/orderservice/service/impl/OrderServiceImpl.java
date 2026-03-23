@@ -60,7 +60,7 @@ public class OrderServiceImpl implements IOrderService {
 
         PaymentResponse paymentResponse = paymentClient.createPayment(paymentRequest);
 
-        boolean reserved = paymentResponse != null && "COMPLETED".equals(paymentResponse.getStatus());
+        boolean reserved = paymentResponse != null && "PENDING".equals(paymentResponse.getStatus());
         if (reserved) {
             order.confirm();
             orderRepository.save(order);
@@ -73,7 +73,16 @@ public class OrderServiceImpl implements IOrderService {
     @Transactional
     public OrderResponse updateOrder(Long id, UpdateOrderRequest request) {
         Order order = findOrThrow(id);
-        order.setStatus(request.getStatus());
+        OrderStatus newStatus = request.getStatus();
+        
+        if (newStatus == OrderStatus.CONFIRMED) {
+            order.confirm();
+        } else if (newStatus == OrderStatus.CANCELLED) {
+            order.cancel();
+        } else {
+            order.setStatus(newStatus);
+        }
+        
         orderRepository.save(order);
         return toResponse(order, false);
     }
